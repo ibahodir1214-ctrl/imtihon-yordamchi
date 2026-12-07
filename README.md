@@ -41,6 +41,14 @@ Papka: [`algoritmlar/`](algoritmlar/)
 - `algoritmlar/Algo_testlar_GIFT.zip` — Moodle/HEMIS uchun GIFT formatidagi savollar.
 - Test ishlash: umumiy test (50 savol, 80 daqiqa) yoki bitta mavzu bo'yicha test (40 savol, 40 daqiqa).
 
+# Raqamli axborot texnologiyalari — testlar
+
+Papka: [`raqamli-texnologiyalar/`](raqamli-texnologiyalar/)
+
+- `raqamli-texnologiyalar/index.html` — test ilovasi (o'zbek tilida): 15 mavzu, 450 ta nazariy savol (har mavzuda 30 ta).
+- `raqamli-texnologiyalar/Raqamli_texnologiyalar_GIFT.zip` — Moodle/HEMIS uchun GIFT formatidagi savollar.
+- Test ishlash: umumiy test (50 savol, 80 daqiqa), ikki mavzu bo'yicha test (60 savol, 60 daqiqa) yoki bitta mavzu bo'yicha test (30 savol, 30 daqiqa).
+
 ## Baholash
 
 | Уровень знаний | Оценка |
