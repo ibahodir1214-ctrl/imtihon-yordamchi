@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3fa6">
+<meta name="theme-color" content="#f4f7fa">
 <title>Тесты по алгоритмам и структурам данных</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: one left-aligned column; a lapis "hero" band, then lists of rows (not card grids). Lapis = action, turquoise = progress. */
 :root{
@@ -290,6 +290,93 @@ code.oc{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white
 .gtab th{color:var(--mut);font-weight:600}
 .gtab .g2{color:var(--bad);font-weight:600}.gtab .g3{color:var(--warn);font-weight:600}.gtab .g4{color:var(--pri);font-weight:600}.gtab .g5{color:var(--ok);font-weight:600}
 .selbar{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}.selrow{cursor:pointer}.selrow input{width:20px;height:20px;flex:none;accent-color:var(--pri);cursor:pointer}.selrow.on{border-color:var(--pri)}
+/* ===== Theme "тетрадь в клетку": squared exam paper, ballpoint-blue ink, red-pen marks ===== */
+:root{
+  --bg:#f4f7fa;--surface:#ffffff;--sunk:#edf1f6;--ink:#17223b;--mut:#5a6680;--line:#d3dbe6;
+  --pri:#1f3f9e;--pri-ink:#ffffff;--pri-soft:#e9eefb;--acc:#1f7a4d;--acc-soft:#e2f2e9;
+  --ok:#1f7a4d;--ok-soft:#e2f2e9;--bad:#c62f2a;--bad-soft:#fbe9e7;--warn:#9a5a08;--warn-soft:#fbf1dc;
+  --grid:#dde6f0;--margin:#ef9a9a;--codebg:#15213d;
+  --shadow:0 1px 2px rgba(23,34,59,.06),0 4px 14px -8px rgba(23,34,59,.18);
+  --f-code:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r-lg:10px;--r-md:8px;--r-sm:6px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1620;--surface:#16202d;--sunk:#1c2838;--ink:#e6ecf5;--mut:#9aa8bc;--line:#28374b;
+  --pri:#8fb0ff;--pri-ink:#0f1620;--pri-soft:#1c2a4a;--acc:#5fcf98;--acc-soft:#14302a;
+  --ok:#5fcf98;--ok-soft:#14302a;--bad:#ff8a80;--bad-soft:#3a1e1e;--grid:#182333;--margin:#7a3439;--codebg:#0b111a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px -10px rgba(0,0,0,.7)}}
+:root[data-theme=dark]{
+  --bg:#0f1620;--surface:#16202d;--sunk:#1c2838;--ink:#e6ecf5;--mut:#9aa8bc;--line:#28374b;
+  --pri:#8fb0ff;--pri-ink:#0f1620;--pri-soft:#1c2a4a;--acc:#5fcf98;--acc-soft:#14302a;
+  --ok:#5fcf98;--ok-soft:#14302a;--bad:#ff8a80;--bad-soft:#3a1e1e;--grid:#182333;--margin:#7a3439;--codebg:#0b111a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px -10px rgba(0,0,0,.7)}
+
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-attachment:fixed}
+header.top{background:color-mix(in srgb,var(--surface) 90%,transparent)}
+.logo{border-radius:6px;background:var(--pri);font:700 13px var(--f-ui);letter-spacing:.02em}
+.ib{border-radius:var(--r-sm)}
+.timer{border-radius:var(--r-sm);background:var(--surface);border:1.5px solid var(--pri);font:600 15px var(--f-code)}
+.timer.low{border-color:var(--bad);background:var(--bad-soft)}
+h1{font:700 clamp(28px,4.6vw,44px)/1.1 var(--f-ui);letter-spacing:-.025em}
+
+/* paper sheet with the red margin line — the one memorable element */
+.hero,.feature,.qcard{position:relative;background-color:var(--surface);
+  background-image:linear-gradient(90deg,transparent 47px,var(--margin) 47px,var(--margin) 49px,transparent 49px),
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100% 100%,24px 24px,24px 24px;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);padding-left:72px}
+.hero::after{display:none}
+.hero{border-radius:var(--r-lg);padding-block:34px}
+.hero .lead,.feature p{color:var(--mut)}
+.ring .rt{stroke:var(--sunk)}.ring .rv{stroke:var(--pri)}.ring-tx span{color:var(--mut)}
+.ring-tx b{font:700 26px/1 var(--f-ui)}
+.feature b{font:700 22px/1.25 var(--f-ui)}
+.feature .btn{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.tag{background:transparent;border:1px solid var(--pri);color:var(--pri);border-radius:var(--r-sm)}
+@media(max-width:560px){.hero,.feature,.qcard{padding-left:52px;background-image:linear-gradient(90deg,transparent 31px,var(--margin) 31px,var(--margin) 33px,transparent 33px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}}
+
+.stats b,.result .nums b,.qn b,.mnum,.score-pill,.cnt,.qno,.zp .val,.empty .big{font-family:var(--f-ui);font-weight:700}
+.mnum{border-radius:6px;background:transparent;border:1.5px solid var(--pri);color:var(--pri)}
+.act-ic,.flagpanel .act-ic,.ic-warn{border-radius:8px}
+.act:hover{transform:none}
+.bar,.prog{border-radius:0}.bar i{background:var(--pri);border-radius:0}
+
+/* answer bubbles like an exam answer sheet */
+.qcard{padding-block:26px}
+.opt{border-radius:var(--r-sm);border-width:1px}
+.opt .l{border-radius:50%;background:transparent;border:1.5px solid var(--mut);color:var(--mut);font:700 13px var(--f-ui)}
+.opt:not(:disabled):hover{background:var(--pri-soft)}
+.opt.sel .l{background:var(--pri);border-color:var(--pri)}
+.opt.ok .l{background:var(--ok);border-color:var(--ok)}.opt.no .l{background:var(--bad);border-color:var(--bad)}
+.opt.no .ot{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.grid button{border-radius:50%;aspect-ratio:1;height:auto}
+.grid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+
+pre.code{background:var(--codebg);border:0;border-radius:var(--r-sm);font:14px/1.6 var(--f-code);padding:16px 18px}
+pre.code .k{color:#ffd479}pre.code .s{color:#a6e3a1}pre.code .n{color:#ff9e7a}pre.code .c{color:#8796b0}
+code.oc{font:14px/1.5 var(--f-code)}
+
+/* result: the grade is circled in red pen */
+.result{border-radius:var(--r-lg)}
+.result .ring .rv{stroke:var(--gc)}
+.result .gname{font:700 24px/1.2 var(--f-ui)}
+
+.btn{border-radius:var(--r-sm)}
+.seg{border-radius:var(--r-sm)}.seg button{border-radius:4px}
+.st,.flagb{border-radius:var(--r-sm)}
+.list,.lc,.rv-i,details.map,details.guide,.flagpanel,.act,.empty,.stats{border-radius:var(--r-md)}
+.lc .q,.q{letter-spacing:-.01em}
+mark{background:#ffe680}
+
+/* learn: whole-screen flash after choosing an answer */
+#flash{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:0}
+#flash.fl-ok{background:radial-gradient(ellipse at center,transparent 35%,rgba(31,170,96,.45) 100%);animation:flashA .9s ease-out}
+#flash.fl-no{background:radial-gradient(ellipse at center,transparent 35%,rgba(214,40,40,.5) 100%);animation:flashA .9s ease-out}
+@keyframes flashA{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.lc.hit-ok{animation:hitOk .6s ease-out}
+.lc.hit-no{animation:hitNo .45s ease-in-out}
+@keyframes hitOk{0%{box-shadow:0 0 0 0 rgba(31,170,96,.55)}100%{box-shadow:0 0 0 14px rgba(31,170,96,0)}}
+@keyframes hitNo{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.lc.hit-no,.lc.hit-ok{animation:none}}
 </style>
 </head>
 <body>
@@ -568,7 +655,11 @@ function lcard(i,show){
    ${sel!==undefined?(sel===q.c?`<div class="verdict ok">${ic('check')} Верно</div>`:`<div class="verdict no">${ic('x')} Неверно</div>`):''}
    ${ansd?`<div class="lc-act"><button class="btn" onclick="lreset(${i})">${ic('undo')} Ответить заново</button><button class="btn ${st.learned[k]?'learned':'p'}" onclick="ltog(${i})">${st.learned[k]?ic('check')+' Выучен':'Выучил'}</button></div>`:''}</div>`;
 }
-function lans(i,j){ln.shown[i]=j;const k=key(ln.mi,i);if(j===DATA[ln.mi].q[i].c)delete st.wrong[k];else{miss(k);delete st.learned[k]}save();$('#lc'+i).outerHTML=lcard(i,$('#lshow').checked)}
+function lans(i,j){ln.shown[i]=j;const k=key(ln.mi,i);if(j===DATA[ln.mi].q[i].c)delete st.wrong[k];else{miss(k);delete st.learned[k]}save();$('#lc'+i).outerHTML=lcard(i,$('#lshow').checked);flash(j===DATA[ln.mi].q[i].c,$('#lc'+i))}
+function flash(ok,card){let f=$('#flash');if(!f){f=document.createElement('div');f.id='flash';document.body.appendChild(f)}
+  f.className='';void f.offsetWidth;f.className=ok?'fl-ok':'fl-no';
+  if(card){card.classList.remove('hit-ok','hit-no');void card.offsetWidth;card.classList.add(ok?'hit-ok':'hit-no')}
+  if(navigator.vibrate&&!ok)try{navigator.vibrate(120)}catch(e){}}
 function lflag(i){togFlag(ln.mi,i);$('#lc'+i).outerHTML=lcard(i,$('#lshow').checked)}
 function lreset(i){delete ln.shown[i];ln.ord[i]=optOrder(ln.mi,i);save();$('#lc'+i).outerHTML=lcard(i,false)}
 function ltog(i){const k=key(ln.mi,i);if(st.learned[k])delete st.learned[k];else st.learned[k]=1;save();$('#lc'+i).outerHTML=lcard(i,$('#lshow').checked)}
