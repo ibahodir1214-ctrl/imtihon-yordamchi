@@ -289,6 +289,7 @@ code.oc{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white
 .gtab th,.gtab td{text-align:left;padding:8px 10px;border-top:1px solid var(--line)}
 .gtab th{color:var(--mut);font-weight:600}
 .gtab .g2{color:var(--bad);font-weight:600}.gtab .g3{color:var(--warn);font-weight:600}.gtab .g4{color:var(--pri);font-weight:600}.gtab .g5{color:var(--ok);font-weight:600}
+.selbar{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}.selrow{cursor:pointer}.selrow input{width:20px;height:20px;flex:none;accent-color:var(--pri);cursor:pointer}.selrow.on{border-color:var(--pri)}
 </style>
 </head>
 <body>
@@ -398,6 +399,12 @@ function testMenu(){
       <tr><td>70 — 89,9 %</td><td>35 — 44</td><td class="g4">4 (хорошо)</td></tr>
       <tr><td>90 — 100 %</td><td>45 — 50</td><td class="g5">5 (отлично)</td></tr></tbody></table></span></div>
   </div>
+  <section class="sec"><h2>Тест по выбранным темам</h2>
+  <p class="mut sm" style="margin:0 0 12px">Отметьте темы, которые вы выучили, — из них будет составлен тест на ${NQ} вопросов (поровну из каждой темы, в случайном порядке). Время — ${NMIN} минут на ${NQ} вопросов. Оценка — по той же шкале.</p>
+  <div class="selbar"><button class="btn" id="selall" onclick="selAll()">Отметить все</button><span class="mut sm" id="selinfo"></span></div>
+  <div class="list">${DATA.map((m,i)=>`<label class="row-i selrow"><input type="checkbox" class="selc" value="${i}" onchange="selUpd()"${(st.sel||[]).includes(i)?' checked':''}><span class="mnum">${i+1}</span><span class="tx"><b>${esc(m.t)}</b><span>вопросов: ${m.q.length}</span></span></label>`).join('')}</div>
+  <button class="btn p" id="selgo" style="margin-top:12px;width:100%" onclick="startSel()" disabled>Выберите темы</button>
+  </section>
   <section class="sec"><h2>Тест по одной теме</h2>
   <p class="mut sm" style="margin:0 0 12px">Выберите тему — будут заданы все её вопросы в случайном порядке. На каждый вопрос — 1 минута. Оценка выставляется по той же шкале.</p>
   <div class="list">${DATA.map((m,i)=>`<button class="row-i" onclick="startTopic(${i})"><span class="mnum">${i+1}</span><span class="tx"><b>${esc(m.t)}</b><span>вопросов: ${m.q.length} · минут: ${m.q.length}</span></span>${ic('play')}</button>`).join('')}</div>
@@ -408,8 +415,21 @@ function testMenu(){
   <tr><td>90 — 100 %</td><td>36 — 40</td><td class="g5">5 (отлично)</td></tr></tbody></table>
   </section>`;
   foot(`<button class="btn p" onclick="startGeneral()">${ic('play')} Начать тест: ${NQ} вопросов, ${NMIN} минут</button>`);
-  top0();
+  selUpd(true);top0();
 }
+function selList(){return [...document.querySelectorAll('.selc:checked')].map(c=>+c.value).sort((a,b)=>a-b)}
+function selPlan(sel){const tot=sel.reduce((a,mi)=>a+DATA[mi].q.length,0),n=Math.min(NQ,tot);return{n,sec:Math.round(n*NMIN*60/NQ)}}
+function selUpd(init){const sel=selList(),b=$('#selgo');if(!b)return;st.sel=sel;save();
+  document.querySelectorAll('.selrow').forEach(r=>r.classList.toggle('on',r.querySelector('input').checked));
+  $('#selall').textContent=sel.length===DATA.length?'Снять все отметки':'Отметить все';
+  if(!sel.length){b.disabled=true;b.textContent='Выберите темы';$('#selinfo').textContent='Темы не выбраны';return}
+  const p=selPlan(sel);b.disabled=false;b.innerHTML=`${ic('play')} Начать: тем ${sel.length}, вопросов ${p.n}, минут ${Math.round(p.sec/60)}`;
+  $('#selinfo').textContent=`Выбрано тем: ${sel.length} из ${DATA.length}`}
+function selAll(){const cs=[...document.querySelectorAll('.selc')],on=!cs.every(c=>c.checked);cs.forEach(c=>c.checked=on);selUpd()}
+function startSel(){const sel=selList();if(sel.length)runSel(sel)}
+function runSel(sel){lastMk=()=>runSel(sel);const p=selPlan(sel),pools=sel.map(mi=>shuf(DATA[mi].q.map((_,i)=>i)).map(i=>({m:mi,i})));
+  const qs=[];let k=0;while(qs.length<p.n){const pool=pools[k%pools.length];if(pool.length)qs.push(pool.pop());k++}
+  runExam(`Выбранные темы (${sel.length}): ${qs.length} вопросов`,shuf(qs),p.sec,true)}
 function pkSel(){return [...document.querySelectorAll('.pkc:checked')].map(c=>+c.value).sort((a,b)=>a-b)}
 function pkUpd(){const sel=pkSel(),n=sel.length*10,b=$('#pkgo');if(!b)return;st.pick=sel;save();
   b.disabled=!sel.length;b.innerHTML=sel.length?`${ic('play')} Начать: тем ${sel.length}, вопросов ${n}, минут ${n}`:'Выберите темы';
@@ -490,12 +510,12 @@ function reviewHist(idx){const h=st.hist[idx];if(!h)return;stopTimer();renderRes
 /* ---------- LEARN ---------- */
 function learnMenu(){
   stopTimer();foot();setHead('Изучение вопросов',home);const F=flagList().length;
-  app.innerHTML=`<p class="mut">Выберите тему. В режиме <b style="color:var(--ink)">Список</b> показаны все вопросы: вы выбираете ответ и сразу видите, верен ли он. В режиме <b style="color:var(--ink)">Карточки</b> показывается вопрос, ответ открывается по нажатию. Вопросы, которые не запоминаются, отмечайте кнопкой <b style="color:var(--ink)">Отметить как сложный</b>.</p>
+  app.innerHTML=`<p class="mut">Выберите тему. В режиме <b style="color:var(--ink)">Список</b> показаны все вопросы: вы выбираете ответ и сразу видите, верен ли он. Вопросы, которые не запоминаются, отмечайте кнопкой <b style="color:var(--ink)">Отметить как сложный</b>.</p>
   <button class="flagpanel" onclick="flagHome()"><span class="act-ic">${ic('flag')}</span><span class="tx"><b>Мои сложные вопросы</b><span>${F?`Отмечено вопросов: ${F}. Учите только их и проходите по ним тест.`:`Отмечайте вопросы, которые не запоминаются, — они соберутся здесь.`}</span></span>${F?`<span class="cnt w">${F}</span>`:''}${ic('chev')}</button>
   ${grp((m,i)=>{const l=m.q.filter((_,j)=>st.learned[key(i,j)]).length,f=m.q.filter((_,j)=>st.flag[key(i,j)]).length;return`<div class="mrow">
     <div class="mnum">${i+1}</div>
     <div class="mtx"><b>${esc(m.t)}</b><span>выучено ${l} / ${m.q.length}${f?` · сложных: ${f}`:''}</span><div class="bar"><i style="width:${l/m.q.length*100}%"></i></div></div>
-    <div class="mact"><button class="btn" onclick="learn(${i})">${ic('list')} Список</button><button class="btn p" onclick="fcStart(${i})">${ic('cards')} Карточки</button>${f?`<button class="btn flagbtn" onclick="learn(${i},'flag')">${ic('flag')} Сложные (${f})</button>`:''}</div></div>`})}`;
+    <div class="mact"><button class="btn p" onclick="learn(${i})">${ic('list')} Список</button>${f?`<button class="btn flagbtn" onclick="learn(${i},'flag')">${ic('flag')} Сложные (${f})</button>`:''}</div></div>`})}`;
   top0();
 }
 function flagList(){return Object.keys(st.flag).filter(k=>st.flag[k]).map(k=>{const[m,i]=k.split('_').map(Number);return{m,i}}).filter(x=>DATA[x.m]&&DATA[x.m].q[x.i]).sort(byNum)}
@@ -507,9 +527,8 @@ function flagHome(){
   stopTimer();foot();setHead('Мои сложные вопросы',learnMenu);
   const fl=flagList(),n=fl.length,errs=Object.keys(st.wrong).filter(k=>!st.flag[k]&&(()=>{const[m,i]=k.split('_').map(Number);return DATA[m]&&DATA[m].q[i]})()).length;
   const by={};fl.forEach(x=>by[x.m]=(by[x.m]||0)+1);
-  app.innerHTML=(n?`<p class="mut">Отмеченных вами сложных вопросов: ${n}. Выучите их с помощью карточек, затем проверьте себя тестом. Выучив вопрос, снимите с него отметку.</p>
+  app.innerHTML=(n?`<p class="mut">Отмеченных вами сложных вопросов: ${n}. Повторите их, затем проверьте себя тестом. Выучив вопрос, снимите с него отметку.</p>
    <div class="acts">
-     <button class="act act-flag" onclick="fcFlag()"><span class="act-ic">${ic('cards')}</span><span class="act-tx"><b>Учить по карточкам</b><span>Вопросов: ${n}. Невыученные будут повторяться.</span></span>${ic('chev')}</button>
      <button class="act act-test" onclick="flagTest()"><span class="act-ic">${ic('test')}</span><span class="act-tx"><b>Пройти тест</b><span>${n} вопросов, ${n} минут. Вопросы идут по темам.</span></span>${ic('chev')}</button></div>
    <h2>По темам</h2><div class="list">${Object.keys(by).map(m=>`<button class="row-i" onclick="learn(${m},'flag')"><span class="mnum" style="width:34px;height:34px;font-size:13px">${+m+1}</span><span class="tx"><b>${esc(DATA[m].t)}</b><span>сложных вопросов: ${by[m]}</span></span>${ic('chev')}</button>`).join('')}</div>`
    :`<div class="empty"><div class="big">${ic('flag')}</div><h2 style="margin-top:8px">Пока нет отмеченных вопросов</h2><p class="mut" style="max-width:52ch;margin:0 auto">Откройте тему в разделе «Изучение вопросов». На вопросе, который не запоминается, нажмите <b>Отметить как сложный</b> — он появится здесь.</p></div>`)+
